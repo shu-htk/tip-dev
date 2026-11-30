@@ -2141,32 +2141,53 @@ public:
     }
     if(args(0)=="title") {
       if(args.size() < 2) {
-	printf("Usage: title \"text\"\n"
+	printf("Usage: title \"text\" [pos] [wid]\n"
 	       "Set the graph title.\n"
+	       " pos: 0.0=left, 1.0=right (default is 0.5)\n"
+	       " wid: width between title to axis (default is 1.0)\n"
 	       "Equivalent to: opt (tl:\"text\")\n");
 	return 0;
       }
       _gopt.att.set_title(thl::trim(args(1)).c_str());
+      _gopt.att.titp = (args.size()>2) ? args.stof(2) : 0.5;
+      _gopt.att.titw = (args.size()>3) ? args.stof(3) : 1.0;
+      _pl->att=_gopt.att;
+      _pl->draw_title(_gopt.att.title);
+      if(_gopt.fl) _pl->flush();
       return 0;
     }
     if(args(0)=="xlab") {
       if(args.size() < 2) {
-	printf("Usage: xlab \"text\"\n"
+	printf("Usage: xlab \"text\" [pos] [wid]\n"
 	       "Set the x-axis label.\n"
+	       " pos: 0.0=left, 1.0=right (default is 0.5)\n"
+	       " wid: width between label to axis (default is 1.0)\n"
 	       "Equivalent to: opt (xl:\"text\")\n");
 	return 0;
       }
       _gopt.att.set_xlab(thl::trim(args(1)).c_str());
+      _gopt.att.xlbp = (args.size()>2) ? args.stof(2) : 0.5;
+      _gopt.att.xlbw = (args.size()>3) ? args.stof(3) : 1.0;
+      _pl->att=_gopt.att;
+      _pl->draw_xlab(_gopt.att.xlab);
+      if(_gopt.fl) _pl->flush();
       return 0;
     }
     if(args(0)=="ylab") {
       if(args.size() < 2) {
-	printf("Usage: ylab \"text\"\n"
+	printf("Usage: ylab \"text\" [pos] [wid]\n"
 	       "Set the y-axis label.\n"
+	       " pos: 0.0=bottom, 1.0=top (default is 0.5)\n"
+	       " wid: width between label to axis (default is 1.0)\n"
 	       "Equivalent to: opt (yl:\"text\")\n");
 	return 0;
       }
       _gopt.att.set_ylab(thl::trim(args(1)).c_str());
+      _gopt.att.ylbp = (args.size()>2) ? args.stof(2) : 0.5;
+      _gopt.att.ylbw = (args.size()>3) ? args.stof(3) : 1.0;
+      _pl->att=_gopt.att;
+      _pl->draw_ylab(_gopt.att.ylab);
+      if(_gopt.fl) _pl->flush();
       return 0;
     }
     if(args(0)=="zlab") {

@@ -66,6 +66,12 @@ namespace thl {
     PLFLT ascz;  // z-axis auto scale margin factor(default=0.1)
     PLFLT alt; // altitude in degree above the xy plane of 3d-plot
     PLFLT az;  // azimuth in degree of 3d-plot
+    PLFLT titp; // title position, 0=left, 1=right, 0.5=center(default)
+    PLFLT titw; // width between axis to title
+    PLFLT xlbp; // x-label position, 0=left, 1=right, 0.5=center(default)
+    PLFLT xlbw; // width between axis to x-label
+    PLFLT ylbp; // y-label position, 0=left, 1=right, 0.5=center(default)
+    PLFLT ylbw; // width between axis to y-label
     PLFLT xtick, ytick,ztick; // x,y,z-axis major-tick interval
     bool grid;       // flag to draw grid lines
     bool time_xaxis; // flag of time format for x-axis
@@ -87,6 +93,7 @@ namespace thl {
 		  x0(0), x1(0), y0(0), y1(0), z0(0), z1(0),
 		  vx0(0), vx1(0), vy0(0), vy1(0), vasp(0),
 		  ascx(0.02), ascy(0.1), ascz(0.1), alt(45), az(45),
+		  titp(0.5),titw(1),xlbp(0.5),xlbw(1),ylbp(0.5),ylbw(1),
 		  xtick(0), ytick(0), ztick(0), grid(0), time_xaxis(0) {
       memset(title,0,sizeof(title));
       memset(xlab,0,sizeof(xlab));
@@ -458,6 +465,30 @@ namespace thl {
       PLFLT y1=(att.logy) ? ((att.y1>0) ? log10(att.y1) : 0) : att.y1;
       plwind(x0, x1, y0, y1);
     }
+    void draw_title(const char *title) {
+      PLINT level; plglevel(&level);
+      if(level >= 2) {
+	plschr(0,att.tsiz);
+	plmtex("t", 2.0*att.titw, att.titp, att.titp, title);
+	plschr(0,1);
+      }
+    }
+    void draw_xlab(const char *xlab) {
+      PLINT level; plglevel(&level);
+      if(level >= 2) {
+	plschr(0,att.tsiz);
+	plmtex("b", 3.2*att.xlbw, att.xlbp, att.xlbp, xlab);
+	plschr(0,1);
+      }
+    }
+    void draw_ylab(const char *ylab) {
+      PLINT level; plglevel(&level);
+      if(level >= 2) {
+	plschr(0,att.tsiz);
+	plmtex("l", 5.0*att.ylbw, att.ylbp, att.ylbp, ylab);
+	plschr(0,1);
+      }
+    }
     void draw_box_sub(int sub=0) {
 // options:
 // b:bottom+left-frame, c:top+right-frame, n:num-label, g:grid
@@ -480,7 +511,10 @@ namespace thl {
       pllsty(1); plcol0(15); // frame lines are solid(1) and black(15)
       plschr(0,att.tsiz);
       plbox(ox.c_str(),att.xtick,att.nxsub, oy.c_str(),att.ytick,att.nysub);
-      pllab(att.xlab, att.ylab, att.title);
+      //      pllab(att.xlab, att.ylab, att.title);
+      plmtex("t", 2.0*att.titw, att.titp, att.titp, att.title);
+      plmtex("b", 3.2*att.xlbw, att.xlbp, att.xlbp, att.xlab);
+      plmtex("l", 5.0*att.ylbw, att.ylbp, att.ylbp, att.ylab);
       plschr(0,1);
     }
     void draw_box(int sub=0, bool flag_clear=1) {
