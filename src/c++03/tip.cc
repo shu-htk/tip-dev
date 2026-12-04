@@ -2198,11 +2198,12 @@ public:
 	return 0;
       }
       Option opt=get_opt(buf);
-      _gopt.att.set_title(thl::trim(args(1)).c_str());
-      _pl->att=_gopt.att;
+      _pl->att=opt.att;
       if(opt.rp) {
-	_pl->draw_title(_gopt.att.title);
+	_pl->draw_title(thl::trim(args(1)).c_str());
 	if(opt.fl) _pl->flush();
+      } else {
+	_gopt.att.set_title(thl::trim(args(1)).c_str());
       }
       return 0;
     }
@@ -2218,11 +2219,12 @@ public:
 	return 0;
       }
       Option opt=get_opt(buf);
-      _gopt.att.set_xlab(thl::trim(args(1)).c_str());
-      _pl->att=_gopt.att;
+      _pl->att=opt.att;
       if(opt.rp) {
-	_pl->draw_xlab(_gopt.att.xlab);
+	_pl->draw_xlab(thl::trim(args(1)).c_str());
 	if(_gopt.fl) _pl->flush();
+      } else {
+	_gopt.att.set_xlab(thl::trim(args(1)).c_str());
       }
       return 0;
     }
@@ -2237,11 +2239,12 @@ public:
 	return 0;
       }
       Option opt=get_opt(buf);
-      _gopt.att.set_ylab(thl::trim(args(1)).c_str());
-      _pl->att=_gopt.att;
+      _pl->att=opt.att;
       if(opt.rp) {
-	_pl->draw_ylab(_gopt.att.ylab);
+	_pl->draw_ylab(thl::trim(args(1)).c_str());
 	if(_gopt.fl) _pl->flush();
+      } else {
+	_gopt.att.set_ylab(thl::trim(args(1)).c_str());
       }
       return 0;
     }
