@@ -127,8 +127,9 @@ private:
   };
   struct Option {
     double cx={0},cy={0},x0={0},x1={0},y0={0},y1={0},z0={0},z1={0},
-           fx0={0},fx1={0},dt={1},fq={0};
-    int n0={0},n1={-1},nb={100},nx={20},ny={20},bp={0},dm={0},mv={1},ae={0};
+      fx0={0},fx1={0},dt={1},fq={0};
+    int n0={0},n1={-1},nb={100},nx={20},ny={20},bp={0},dm={0},mv={1},ae={0},
+      zp={1};
     bool rp={0}, cr={1}, rc={0}, fl={1}, nf={0}, vb={1};
     std::string fs={" \t\n"},fw={"rc"},cf={""},cc={""},sd={"clock"},
       gt={"slope"},ht={"bin1"},mt={"mesh1"},tf={""},td={"- :"},
@@ -234,6 +235,16 @@ private:
       if(s=="zo"||s=="*") printf("zo: z-axis option: [%s]\n",att.zopt);
       if(s=="mk"||s=="*") printf("mk: marker: [%s]\n",att.mark);
       if(s=="vb"||s=="*") printf("vb: verbose mode: [%d]\n",(int)vb);
+      if(s=="pt"||s=="*") printf("pt: position of title: [%g]\n", att.titp);
+      if(s=="px"||s=="*") printf("px: position of xlab: [%g]\n", att.xlbp);
+      if(s=="py"||s=="*") printf("py: position of ylab: [%g]\n", att.ylbp);
+      if(s=="wt"||s=="*") printf("wt: width from title to top-axis: [%g]\n",
+				 att.titw);
+      if(s=="wx"||s=="*") printf("wx: width from xlab to xaxis: [%g]\n",
+				 att.xlbw);
+      if(s=="wy"||s=="*") printf("wy: width from ylab to yaxis: [%g]\n",
+				 att.ylbw);
+      if(s=="zp"||s=="*") printf("zp: zero padding factor of FFT: [%d]\n",zp);
 
 //-- the following tags just show the available names (not set anything)
       if(s=="color"||s=="c") {
@@ -444,6 +455,14 @@ public:
       if(sp(0)=="zo") {opt.att.set_zopt(thl::trim(sp(1)).c_str());}
       if(sp(0)=="mk") {opt.att.set_mark(thl::trim(sp(1)).c_str());}
       if(sp(0)=="vb") {opt.vb = sp.stoi(1);}
+      if(sp(0)=="pt") {opt.att.titp = sp.stof(1);}
+      if(sp(0)=="px") {opt.att.xlbp = sp.stof(1);}
+      if(sp(0)=="py") {opt.att.ylbp = sp.stof(1);}
+      if(sp(0)=="wt") {opt.att.titw = sp.stof(1);}
+      if(sp(0)=="wx") {opt.att.xlbw = sp.stof(1);}
+      if(sp(0)=="wy") {opt.att.ylbw = sp.stof(1);}
+
+      if(sp(0)=="zp") {opt.zp = sp.stoi(1);}
     }
     return opt;
   }
@@ -1583,7 +1602,7 @@ public:
     }
     auto_label(v," ",opt);
     _pl->att = opt.att;
-    thl::FFT fft(_dat[v].num.size()*1,opt.dt);
+    thl::FFT fft(_dat[v].num.size()*opt.zp, opt.dt);
     if(opt.fw=="rc") fft.wid = fft.Rectangle;
     if(opt.fw=="hn") fft.wid = fft.Hann;
     if(opt.fw=="hm") fft.wid = fft.Hamming;
@@ -2144,39 +2163,39 @@ public:
     }
     if(args(0)=="title") {
       if(args.size() < 2) {
-	printf("Usage: title \"text\" [pos] [wid] [(opt)]\n"
+	printf("Usage: title \"text\" [(opt)]\n"
 	       "Set the graph title.\n"
-	       " pos: position of title (0=left, 1=right, default is 0.5)\n"
-	       " wid: width between title and axis (default is 1.0)\n"
+	       "option:\n"
+	       " pt: position of title (0=left, 1=right, default is 0.5)\n"
+	       " wt: width from title to top-axis (default is 1.0)\n"
+	       " rp: redraw on the existing graph\n"
 	       "Equivalent to: opt (tl:\"text\")\n");
 	return 0;
       }
       Option opt=get_opt(buf);
       _gopt.att.set_title(thl::trim(args(1)).c_str());
+      _pl->att=_gopt.att;
       if(opt.rp) {
-	_gopt.att.titp = (args.size()>2) ? args.stof(2) : 0.5;
-	_gopt.att.titw = (args.size()>3) ? args.stof(3) : 1.0;
-	_pl->att=_gopt.att;
 	_pl->draw_title(_gopt.att.title);
-	if(_gopt.fl) _pl->flush();
+	if(opt.fl) _pl->flush();
       }
       return 0;
     }
     if(args(0)=="xlab") {
       if(args.size() < 2) {
-	printf("Usage: xlab \"text\" [pos] [wid] [(opt)]\n"
+	printf("Usage: xlab \"text\" [(opt)]\n"
 	       "Set the x-axis label.\n"
-	       " pos: position of label (0=left, 1=right, default is 0.5)\n"
-	       " wid: width between label and axis (default is 1.0)\n"
+	       "option:\n"
+	       " px: position of xlab (0=left, 1=right, default is 0.5)\n"
+	       " wx: width from xlab to xaxis (default is 1.0)\n"
+	       " rp: redraw on the existing graph\n"
 	       "Equivalent to: opt (xl:\"text\")\n");
 	return 0;
       }
       Option opt=get_opt(buf);
       _gopt.att.set_xlab(thl::trim(args(1)).c_str());
+      _pl->att=_gopt.att;
       if(opt.rp) {
-	_gopt.att.xlbp = (args.size()>2) ? args.stof(2) : 0.5;
-	_gopt.att.xlbw = (args.size()>3) ? args.stof(3) : 1.0;
-	_pl->att=_gopt.att;
 	_pl->draw_xlab(_gopt.att.xlab);
 	if(_gopt.fl) _pl->flush();
       }
@@ -2184,19 +2203,19 @@ public:
     }
     if(args(0)=="ylab") {
       if(args.size() < 2) {
-	printf("Usage: ylab \"text\" [pos] [wid]\n"
+	printf("Usage: ylab \"text\" [(opt)]\n"
 	       "Set the y-axis label.\n"
-	       " pos: position of label (0=bottom, 1=top, default is 0.5)\n"
-	       " wid: width between label and axis (default is 1.0)\n"
+	       "option:\n"
+	       " py: position of ylab (0=left, 1=right, default is 0.5)\n"
+	       " wy: width from ylab to yaxis (default is 1.0)\n"
+	       " rp: redraw on the existing graph\n"
 	       "Equivalent to: opt (yl:\"text\")\n");
 	return 0;
       }
       Option opt=get_opt(buf);
       _gopt.att.set_ylab(thl::trim(args(1)).c_str());
+      _pl->att=_gopt.att;
       if(opt.rp) {
-	_gopt.att.ylbp = (args.size()>2) ? args.stof(2) : 0.5;
-	_gopt.att.ylbw = (args.size()>3) ? args.stof(3) : 1.0;
-	_pl->att=_gopt.att;
 	_pl->draw_ylab(_gopt.att.ylab);
 	if(_gopt.fl) _pl->flush();
       }
