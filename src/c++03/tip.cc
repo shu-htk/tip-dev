@@ -578,7 +578,7 @@ public:
     if(sp.size()<2) {
       printf("random() should have at least 2 arguments\n"); return 1;
     } else {
-      if(append && _dat[v].type != Num) {
+      if(append && _dat[v].type == Str) {
 	printf("can't append number to %s\n",_dat[v].type_name()); return 1;
       }
       _dat[v].type = Num;
@@ -1606,7 +1606,7 @@ public:
     }
     auto_label(v," ",opt);
     _pl->att = opt.att;
-    thl::FFT fft(_dat[v].num.size(),opt.dt);
+    thl::FFT fft(_dat[v].num.size()*1,opt.dt);
     if(opt.fw=="rc") fft.wid = fft.Rectangle;
     if(opt.fw=="hn") fft.wid = fft.Hann;
     if(opt.fw=="hm") fft.wid = fft.Hamming;
@@ -1614,6 +1614,9 @@ public:
     if(opt.fw=="bh") fft.wid = fft.BH;
     for(size_t j=0; j<_dat[v].num.size(); j++) {
       fft.set(j,_dat[v].num[j]);
+    }
+    for(size_t j=_dat[v].num.size(); j< fft.size(); j++) {
+      fft.set(j,0); // zero padding
     }
     fft.calc();
     std::string fx = v + "_fx";
@@ -2168,53 +2171,62 @@ public:
     }
     if(args(0)=="title") {
       if(args.size() < 2) {
-	printf("Usage: title \"text\" [pos] [wid]\n"
+	printf("Usage: title \"text\" [pos] [wid] [(opt)]\n"
 	       "Set the graph title.\n"
-	       " pos: 0.0=left, 1.0=right (default is 0.5)\n"
-	       " wid: width between title to axis (default is 1.0)\n"
+	       " pos: position of title (0=left, 1=right, default is 0.5)\n"
+	       " wid: width between title and axis (default is 1.0)\n"
 	       "Equivalent to: opt (tl:\"text\")\n");
 	return 0;
       }
+      Option opt=get_opt(buf);
       _gopt.att.set_title(thl::trim(args(1)).c_str());
-      _gopt.att.titp = (args.size()>2) ? args.stof(2) : 0.5;
-      _gopt.att.titw = (args.size()>3) ? args.stof(3) : 1.0;
-      _pl->att=_gopt.att;
-      _pl->draw_title(_gopt.att.title);
-      if(_gopt.fl) _pl->flush();
+      if(opt.rp) {
+	_gopt.att.titp = (args.size()>2) ? args.stof(2) : 0.5;
+	_gopt.att.titw = (args.size()>3) ? args.stof(3) : 1.0;
+	_pl->att=_gopt.att;
+	_pl->draw_title(_gopt.att.title);
+	if(_gopt.fl) _pl->flush();
+      }
       return 0;
     }
     if(args(0)=="xlab") {
       if(args.size() < 2) {
-	printf("Usage: xlab \"text\" [pos] [wid]\n"
+	printf("Usage: xlab \"text\" [pos] [wid] [(opt)]\n"
 	       "Set the x-axis label.\n"
-	       " pos: 0.0=left, 1.0=right (default is 0.5)\n"
-	       " wid: width between label to axis (default is 1.0)\n"
+	       " pos: position of label (0=left, 1=right, default is 0.5)\n"
+	       " wid: width between label and axis (default is 1.0)\n"
 	       "Equivalent to: opt (xl:\"text\")\n");
 	return 0;
       }
+      Option opt=get_opt(buf);
       _gopt.att.set_xlab(thl::trim(args(1)).c_str());
-      _gopt.att.xlbp = (args.size()>2) ? args.stof(2) : 0.5;
-      _gopt.att.xlbw = (args.size()>3) ? args.stof(3) : 1.0;
-      _pl->att=_gopt.att;
-      _pl->draw_xlab(_gopt.att.xlab);
-      if(_gopt.fl) _pl->flush();
+      if(opt.rp) {
+	_gopt.att.xlbp = (args.size()>2) ? args.stof(2) : 0.5;
+	_gopt.att.xlbw = (args.size()>3) ? args.stof(3) : 1.0;
+	_pl->att=_gopt.att;
+	_pl->draw_xlab(_gopt.att.xlab);
+	if(_gopt.fl) _pl->flush();
+      }
       return 0;
     }
     if(args(0)=="ylab") {
       if(args.size() < 2) {
 	printf("Usage: ylab \"text\" [pos] [wid]\n"
 	       "Set the y-axis label.\n"
-	       " pos: 0.0=bottom, 1.0=top (default is 0.5)\n"
-	       " wid: width between label to axis (default is 1.0)\n"
+	       " pos: position of label (0=bottom, 1=top, default is 0.5)\n"
+	       " wid: width between label and axis (default is 1.0)\n"
 	       "Equivalent to: opt (yl:\"text\")\n");
 	return 0;
       }
+      Option opt=get_opt(buf);
       _gopt.att.set_ylab(thl::trim(args(1)).c_str());
-      _gopt.att.ylbp = (args.size()>2) ? args.stof(2) : 0.5;
-      _gopt.att.ylbw = (args.size()>3) ? args.stof(3) : 1.0;
-      _pl->att=_gopt.att;
-      _pl->draw_ylab(_gopt.att.ylab);
-      if(_gopt.fl) _pl->flush();
+      if(opt.rp) {
+	_gopt.att.ylbp = (args.size()>2) ? args.stof(2) : 0.5;
+	_gopt.att.ylbw = (args.size()>3) ? args.stof(3) : 1.0;
+	_pl->att=_gopt.att;
+	_pl->draw_ylab(_gopt.att.ylab);
+	if(_gopt.fl) _pl->flush();
+      }
       return 0;
     }
     if(args(0)=="zlab") {
