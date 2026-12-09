@@ -43,5 +43,5 @@ C++で記述されており
 ***
 *[English document](../README.md)*
 
-last update: v1.2.8 2026-11-20 14:04:19 +0900, shu-htk
+last update: v1.2.9 2026-12-08 17:17:46 +0900, shu-htk
 
