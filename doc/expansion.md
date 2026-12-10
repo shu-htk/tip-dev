@@ -84,3 +84,92 @@ tip> prn [%.2f : 2 * pi]
 6.28
 
 ```
+
+## (3) Recursive expansion of macro variables
+
+Macro variables can be expanded recursively to a depth of one level.
+
+Example
+```
+tip> @ n = 1
+tip> @ n1 = 1
+
+tip> prn [n1]    ;# expand [n1] -> 1
+1
+
+tip> prn [n[n]]  ;# expand [n[n]] -> [n1] -> 1
+1
+
+tip> prn [n[n[n]]] ;# 2nd level depth expansion is not available
+[n[n[n]]]
+```
+
+## (4) Pseudo-array using recursive expansion
+
+Example
+```
+tip> do n 1 3
+loop> @ x[n] = [n]  ;# make 1-dimension pseudo-array
+loop> end
+
+tip> ls x?          ;# actually scalar variable has name with index 
+x1 : number [1]
+x2 : number [2]
+x3 : number [3]
+
+tip> do n 1 3
+loop> prn [x[n]]     ;# expand 1-dimension pseudo-array
+loop> end
+1
+2
+3
+
+tip> do n 1 3
+loop> do m 1 2
+loop> @ x[n][m] = 10*[n]+[m]  ;# make 2-dimension pseudo-array
+loop> end
+loop> end
+
+tip> ls x??          ;# actually scalar variable has name with index 
+x11 : number [11]
+x12 : number [12]
+x21 : number [21]
+x22 : number [22]
+x31 : number [31]
+x32 : number [32]
+
+tip> do n 1 3
+loop> do m 1 2
+loop> prn [x[n][m]]     ;# expand 2-dimension pseudo-array
+loop> end
+loop> end
+11
+12
+21
+22
+31
+32
+```
+
+## (5) Dictionaly using recursive expansion
+
+```
+tip> @ dict = "red:1 blue:2 green:3"
+
+tip> for s ([dict])
+loop> split s :
+loop> @ x[s1] = [s2]
+loop> end
+
+tip> ls x*
+xblue : number [2]
+xgreen : number [3]
+xred : number [1]
+
+tip> for key (red blue green)
+loop> prn [x[key]]
+loop> end
+1
+2
+3
+```
