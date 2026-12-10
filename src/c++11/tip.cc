@@ -2753,6 +2753,7 @@ public:
 	       "Options:\n"
 	       "  dt:x   time step (default 1.0)\n"
 	       "  fw:s   window function (default 'rc')\n"
+	       "  zp:N   zero padding factor (default 1)\n"
 	       "Window functions:\n"
 	       "  rc  Rectangle\n"
 	       "  hn  Hann\n"

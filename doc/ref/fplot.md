@@ -8,6 +8,7 @@ If t is omitted, specify dt: in options.
 Options:
   dt:x   time step (default 1.0)
   fw:s   window function (default 'rc')
+  zp:N   zero padding factor (default 1)  
 Window functions:
   rc  Rectangle
   hn  Hann
@@ -41,6 +42,7 @@ Window functions:
 - `gd:` set flag to draw grid line, (0=not draw, 1=draw)
 - `bo:` set box drawing order, (0=horizontal, 1=vertical)
 - `bp:` set box position, (from 1 to max number of divided frame)
+- `zp:` zero padding factor of FFT (default is 1)
 
 > in `xm:` x margin means distance between maximum/minimum point of data
 to left/right edge of x-axis
@@ -87,6 +89,55 @@ v_fy : data(num) : size=512  ;# created data of power spectrum
 
 tip> plot v_fx v_fy            ;# the same as fplot t v
 ```
+### Factor of zero padding for the data alignment
+
+- factor 1:
+ zero is added to data to align N=2^n
+```
+  data+zero(size N)
++------------------+
+         1
+```
+- factor 2 : data + zero of size 2*N
+```
+  data+zero(size N)   zero(size N)
++------------------+------------------+
+         1                  2
+```
+- factor M : data + zero of size M*N
+```
+  data+zero(size N)    zero(size N)     ...    zero(size N)
++------------------+------------------+ ... ------------------+
+         1                  2                       M
+```
+
+example
+```
+tip> set x=range(100,0,10)
+tip> set y=sin(x)
+tip> fplot x y
+
+tip> ls *
+x : data(num) : size=100
+y : data(num) : size=100
+
+# data size 100 is aligned to 2^7=128 before FFT
+
+y_fx : data(num) : size=64 ;# the first half of 128 is used after FFT
+y_fy : data(num) : size=64
+
+tip> fplot x y (zp:2)      ;# zero padding factor 2
+
+tip> ls *
+x : data(num) : size=100
+y : data(num) : size=100
+
+# data size 100 is aligned to (2^7)*2 = 256 before FFT
+
+y_fx : data(num) : size=128 ;# the first half of 256 is used after FFT
+y_fy : data(num) : size=128
+```
 
 for example, see [ex08](../ex/ex08.md), [ex18](../ex/ex18.md)
+, [ex35](../ex/ex35.md)
 
